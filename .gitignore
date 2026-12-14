@@ -1,0 +1,35 @@
+.env
+.env.local
+datos_demo/actas_prueba/
+*.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+demotrack.zip
+.venv/
+venv/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Certificado autofirmado local (incluye clave privada) y configuracion local de Qwen
+nginx/certs/
+.qwen/
+
+# Revision del texto del TFG con la catedra: no es parte de la demo
+docs/comparacion_correcciones_entrega3.md
+docs/verificacion_tfg_lineamientos.md
+
+# Grabacion del recorrido (scripts/video_demo.py): pesa y se regenera
+video/

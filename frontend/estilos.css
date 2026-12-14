@@ -1,0 +1,196 @@
+/* Estilo de la demo: cada color es una variable que define el tema (componentes/ui.py, TEMAS). */
+.stApp, [data-testid="stHeader"] { background-color: var(--fondo); color: var(--texto); }
+.block-container { padding-top: 2.5rem; }
+
+/* Textos de los componentes de Streamlit */
+.stApp p, .stApp label, .stApp li, .stApp summary,
+[data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"] { color: var(--texto); }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+[data-testid="InputInstructions"] { color: var(--suave); }
+
+/* Campos con borde */
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {
+    border: 1px solid var(--campo-borde) !important; background: var(--campo); color: var(--texto); border-radius: 8px;
+}
+[data-baseweb="base-input"], .stApp input, .stApp textarea {
+    background: var(--campo); color: var(--texto); -webkit-text-fill-color: var(--texto); caret-color: var(--texto);
+}
+.stApp input::placeholder, .stApp textarea::placeholder { color: var(--suave); -webkit-text-fill-color: var(--suave); opacity: .75; }
+[data-baseweb="select"] svg, [data-baseweb="input"] svg { color: var(--texto); fill: currentColor; }
+[data-baseweb="input"]:focus-within, [data-baseweb="textarea"]:focus-within, [data-baseweb="select"] > div:focus-within {
+    border-color: var(--acento) !important; box-shadow: 0 0 0 2px var(--foco);
+}
+[data-baseweb="input"]:has(input:disabled), [data-baseweb="select"] > div:has(input:disabled),
+[data-baseweb="input"]:has(input:disabled) [data-baseweb="base-input"], .stApp input:disabled {
+    background: var(--campo-off); -webkit-text-fill-color: var(--suave);
+}
+[data-testid="stNumberInputContainer"] { border: 1px solid var(--campo-borde); border-radius: 8px; background: var(--campo); }
+[data-testid="stNumberInputContainer"] [data-baseweb="input"] { border: none !important; box-shadow: none; }
+[data-testid="stNumberInputContainer"] button { background: var(--campo); color: var(--texto); }
+
+/* Casillas sin marcar */
+label[data-baseweb="checkbox"]:has(input:not(:checked)) > span:first-child {
+    background-color: var(--campo); border: 1px solid var(--campo-borde);
+}
+
+/* Listas desplegables y calendario: se dibujan fuera de .stApp */
+[data-baseweb="popover"] > div, [data-baseweb="popover"] ul, [data-baseweb="popover"] li,
+[data-baseweb="calendar"], [data-baseweb="calendar"] * { background-color: var(--superficie); color: var(--texto); }
+[data-baseweb="popover"] li:hover, [data-baseweb="popover"] li[aria-selected="true"] { background-color: var(--activo-fondo); }
+
+/* Contenedores con borde, formularios, desplegables y pestañas */
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]),
+[data-testid="stForm"], [data-testid="stExpander"] details { border-color: var(--borde); }
+[data-testid="stForm"], .stApp [data-testid="stExpander"] details { background: var(--superficie); }
+[data-testid="stExpander"] summary:hover p { color: var(--acento); }
+button[role="tab"] p { color: var(--suave); }
+button[role="tab"][aria-selected="true"] p { color: var(--titulo); font-weight: 700; }
+[data-baseweb="tab-highlight"] { background-color: var(--primario); }
+[data-baseweb="tab-border"] { background-color: var(--borde); }
+.stApp hr { border-color: var(--borde); }
+
+/* Menu lateral */
+[data-testid="stSidebar"] {
+    background-color: var(--barra);
+    border-right: 1px solid var(--borde);
+}
+[data-testid="stSidebarUserContent"] { padding-top: 0; }
+[data-testid="stSidebar"] .stButton > button {
+    justify-content: flex-start; padding-left: .8rem;
+}
+[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background: transparent; border: none; color: var(--texto);
+}
+[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover { background: var(--activo-fondo); color: var(--activo-texto); }
+.stApp [data-testid="stSidebar"] button[kind="primary"],
+.stApp [data-testid="stSidebar"] button[kind="primary"]:hover {
+    background: var(--activo-fondo); color: var(--activo-texto); border: none;
+}
+[data-testid="stSidebar"] .stButton > button[kind="primary"] p { font-weight: 700; color: var(--activo-texto); }
+/* Burbuja con las alertas abiertas y avisos emergentes */
+[data-testid="stSidebar"] .stButton > button strong {
+    display: inline-block; min-width: 1.35rem; margin-left: .45rem; padding: 0 .35rem; border-radius: 999px;
+    background: #D92D20; color: #FFFFFF; font-size: .78rem; font-weight: 700; line-height: 1.35rem; text-align: center;
+}
+[data-testid="stToast"] {
+    background: var(--superficie); border: 1px solid var(--borde); border-left: 5px solid var(--acento);
+    border-radius: 10px; box-shadow: 0 6px 18px var(--sombra);
+}
+[data-testid="stToast"] p, [data-testid="stToast"] button { color: var(--texto); }
+[data-testid="stSidebar"] .sb-marca {
+    font-size: 1.25rem; font-weight: 700; color: var(--titulo); margin-bottom: .2rem;
+}
+[data-testid="stSidebar"] .sb-sub {
+    font-size: .82rem; color: var(--suave); margin-bottom: 1.2rem;
+}
+
+/* Titulos */
+h1, h2, h3 { color: var(--titulo) !important; }
+.titulo-pagina { font-size: 1.55rem; font-weight: 700; color: var(--titulo); margin-bottom: .35rem; }
+.subtitulo { color: var(--suave); font-size: .9rem; margin-bottom: 1.1rem; }
+
+/* Tarjetas */
+.tarjeta {
+    background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px;
+    padding: 1.1rem 1.3rem; margin-bottom: 1rem; box-shadow: 0 1px 3px var(--sombra);
+}
+.tarjeta .etiqueta { color: var(--suave); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.tarjeta .valor { color: var(--texto); font-size: 1rem; font-weight: 600; }
+
+/* Chips de estado */
+.chip { display: inline-block; padding: .18rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.chip-DISPONIBLE { background: var(--verde-fondo); color: var(--verde); border: 1px solid var(--verde); }
+.chip-ASIGNADA   { background: var(--azul-fondo); color: var(--azul); border: 1px solid var(--azul); }
+.chip-EN_USO     { background: var(--ambar-fondo); color: var(--ambar); border: 1px solid var(--ambar); }
+.chip-EN_PRESTAMO{ background: var(--violeta-fondo); color: var(--violeta); border: 1px solid var(--violeta); }
+.chip-EN_SERVICE { background: var(--gris-fondo); color: var(--gris); border: 1px solid var(--gris); }
+.chip-EN_VENTA   { background: var(--rojo-fondo); color: var(--rojo); border: 1px solid var(--rojo); }
+.chip-BAJA       { background: var(--gris); color: var(--fondo); border: 1px solid var(--gris); }
+
+/* Botones */
+.stApp button[kind="primary"], .stApp button[kind="primaryFormSubmit"] {
+    background: var(--primario); color: var(--sobre-primario); border: 1px solid var(--primario); border-radius: 8px;
+}
+.stApp button[kind="primary"] p, .stApp button[kind="primaryFormSubmit"] p { color: var(--sobre-primario); }
+.stApp button[kind="primary"]:hover, .stApp button[kind="primaryFormSubmit"]:hover {
+    background: var(--primario-hover); border-color: var(--primario-hover); color: var(--sobre-primario);
+}
+.stApp button[kind="secondary"], .stApp button[kind="secondaryFormSubmit"] {
+    background: var(--superficie); color: var(--texto); border: 1px solid var(--campo-borde); border-radius: 8px;
+}
+.stApp button[kind="secondary"]:hover { border-color: var(--acento); color: var(--acento); }
+.stApp button[kind="secondary"]:hover p { color: var(--acento); }
+.stApp [data-testid="stSidebar"] button[kind="secondary"]:hover p { color: var(--activo-texto); }
+
+/* Alertas con barra lateral */
+div[data-testid="stAlert"] { border-left-width: 5px; border-radius: 8px; }
+
+/* Ocultar chrome de Streamlit */
+#MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; }
+[data-testid="stSidebarCollapsedControl"] svg, [data-testid="stSidebarCollapseButton"] svg { color: var(--texto); }
+
+/* Secciones, filas de datos y usuario del menu */
+.titulo-seccion { font-size: 1.1rem; font-weight: 700; color: var(--titulo); margin-bottom: .6rem; }
+.fila-dato { display: flex; gap: 1rem; padding: .28rem 0; color: var(--texto); }
+.fila-dato .rotulo { width: 42%; flex-shrink: 0; font-weight: 600; color: var(--suave); }
+[data-testid="stSidebar"] .sb-usuario { font-size: .82rem; color: var(--suave); margin-bottom: .6rem; }
+
+/* Reglas verificadas: barra lateral verde, ambar, azul o roja */
+.regla { border-left: 5px solid; border-radius: 8px; padding: .55rem .85rem; margin-bottom: .5rem; font-size: .92rem; color: var(--texto); }
+.regla-ok    { background: var(--verde-fondo); border-left-color: var(--verde); }
+.regla-aviso { background: var(--ambar-fondo); border-left-color: var(--ambar); }
+.regla-info  { background: var(--azul-fondo); border-left-color: var(--acento); }
+.regla-error { background: var(--rojo-fondo); border-left-color: var(--rojo); }
+
+/* Linea de tiempo del historial */
+.linea-tiempo { border-left: 2px solid var(--borde); margin-left: .4rem; padding-left: 1.1rem; }
+.evento { position: relative; padding-bottom: .9rem; color: var(--texto); }
+.evento::before {
+    content: ""; position: absolute; left: calc(-1.1rem - 6px); top: .35rem;
+    width: 10px; height: 10px; border-radius: 50%; background: var(--primario);
+}
+.evento-meta { color: var(--suave); font-size: .82rem; }
+
+/* Tablas simples */
+.tabla-simple { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla-simple th { background: var(--tabla-cabecera); color: var(--texto); text-align: left; padding: .45rem .6rem; border: none; }
+.tabla-simple td { padding: .45rem .6rem; border: none; border-bottom: 1px solid var(--borde); color: var(--texto); }
+.tabla-simple th:first-child, .tabla-simple td:first-child { white-space: nowrap; }
+
+/* Los botones deshabilitados no deben parecer activos */
+.stButton > button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* P7: tarjeta de la unidad y cabecera para celular */
+.cabecera-movil { color: var(--suave); font-size: .85rem; text-align: right; margin-bottom: .3rem; }
+.tarjeta-unidad { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.tarjeta-unidad .valor { font-size: 1.15rem; font-weight: 700; }
+.etiqueta-unidad { color: var(--suave); font-size: .85rem; }
+
+/* Tipo de uso como botones segmentados */
+div[role="radiogroup"] { gap: .35rem; flex-wrap: wrap; }
+div[role="radiogroup"] > label {
+    border: 1px solid var(--campo-borde); border-radius: 8px; padding: .45rem .8rem; margin: 0; background: var(--superficie);
+}
+div[role="radiogroup"] > label:has(input:checked) { background: var(--primario); border-color: var(--primario); }
+div[role="radiogroup"] > label:has(input:checked) p { color: var(--sobre-primario); }
+div[role="radiogroup"] > label > div:first-child { display: none; }
+
+/* Celular: campos y botones comodos para el pulgar */
+@media (max-width: 640px) {
+    .block-container { padding: 1rem 1rem 3rem; }
+    input, textarea, div[data-baseweb="select"] > div { font-size: 16px !important; min-height: 44px; }
+    .stButton > button { min-height: 48px; font-size: 1rem; }
+    .fila-dato .rotulo { width: 46%; }
+    .tabla-simple { font-size: .82rem; }
+}
+
+/* P6: confianza de cada dato extraido */
+.rotulo-campo { color: var(--suave); font-size: .88rem; margin-bottom: .15rem; }
+.conf-ok { color: var(--verde); font-weight: 600; margin-left: .4rem; }
+.conf-baja { color: var(--ambar); font-weight: 700; margin-left: .4rem; }
+
+/* P2 y P9: indicadores y chips de alerta */
+.indicador .numero { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.chip-alerta-error { background: var(--rojo-fondo); color: var(--rojo); }
+.chip-alerta-aviso { background: var(--ambar-fondo); color: var(--ambar); }
+.chip-alerta-info  { background: var(--azul-fondo); color: var(--azul); }
