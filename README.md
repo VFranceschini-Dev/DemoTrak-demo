@@ -2,7 +2,7 @@
 
 Plataforma web para la gestión y trazabilidad de unidades demo en concesionarias (prototipo).
 
-**Autoría:** [Veronica Luciana Franceschini] ([@VFranceschini-Dev](https://github.com/VFranceschini-Dev))
+**Autoría:** Verónica Luciana Franceschini ([@VFranceschini-Dev](https://github.com/VFranceschini-Dev))
 
 > Trabajo Final de Graduación: *Plataforma Web para la Gestión y Trazabilidad de Unidades Demo en Concesionarias*.
 > Licenciatura en Informática, Universidad Siglo 21. Desarrollo propio.
@@ -34,6 +34,9 @@ administrador las consulta en **Administración → Respaldos**. Para una copia 
 `docker compose exec -T respaldo python3 /srv/respaldo.py --ahora`.
 
 ## Puesta en marcha
+
+Para descargar el proyecto: **Code → Download ZIP** y descomprimirlo. El instructivo en PDF menciona
+`demotrack.zip`; desde GitHub el archivo se llama `demotrak-demo-main.zip` y los pasos son los mismos.
 
 ### Linux
 
