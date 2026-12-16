@@ -134,6 +134,10 @@ El repositorio incluye documentación detallada sobre arquitectura y operación 
 
 ## 👩‍💻 Autoría
 
-Desarrollado por **Verónica Luciana Franceschini** ([@VFranceschini-Dev](https://github.com)) · **Aditron Tech**.
+Desarrollado por **Verónica L. Franceschini** ([@VFranceschini-Dev](https://github.com/VFranceschini-Dev)) bajo la marca **Aditron Tech**.  
+📧 `aditron.tech@gmail.com` · 📸 Instagram: [@aditron.tech](https://instagram.com)
+
+© Aditron Tech. Todos los derechos reservados.
+
 
 
