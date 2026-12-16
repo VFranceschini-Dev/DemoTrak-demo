@@ -1,117 +1,139 @@
-# Demo Trak — Trazabilidad de Unidades Demo
+# 🚘 DemoTrak · Plataforma de Trazabilidad y Gestión de Flotas Demo
 
-Plataforma web para la gestión y trazabilidad de unidades demo en concesionarias (prototipo).
+![Python](https://shields.io)
+![FastAPI](https://shields.io)
+![PostgreSQL](https://shields.io)
+![Streamlit](https://shields.io)
+![Docker](https://shields.io)
+![n8n](https://shields.io)
+![Nginx](https://shields.io)
 
-**Autoría:** Verónica Luciana Franceschini ([@VFranceschini-Dev](https://github.com/VFranceschini-Dev))
+Plataforma integral para auditar, controlar y automatizar el ciclo de vida de vehículos de demostración en redes de concesionarios. Combina telemetría GPS, lectura automatizada de infracciones de tránsito, integración con sistemas DMS y un registro de auditoría inmutable.
 
-> Trabajo Final de Graduación: *Plataforma Web para la Gestión y Trazabilidad de Unidades Demo en Concesionarias*.
-> Licenciatura en Informática, Universidad Siglo 21. Desarrollo propio.
-> Todos los datos son ficticios (Ley 25.326).
+> 🎓 **Contexto Académico & Propiedad:** Proyecto desarrollado íntegramente por **Verónica Luciana Franceschini** como Trabajo Final de Graduación para la *Licenciatura en Informática* (Universidad Siglo 21). Todos los registros incluidos son sintéticos en cumplimiento con la Ley 25.326 de Protección de Datos Personales.
 
-**Stack:** FastAPI · PostgreSQL 16 · Streamlit · Nginx · Docker Compose · n8n · Traccar
+---
 
-## Funcionalidades
+## ✨ Capacidades Principales
 
-- Identidad de usuarios y roles, motor de estados y sincronización con un DMS simulado.
-- Gestión de usos comerciales y préstamos por garantía.
-- Circuito de infracciones: recepción por correo, lectura de actas con n8n y bandeja de seguimiento.
-- Ubicación GPS simulada, tablero y alertas.
-- Historial inmutable, respaldo diario y renovación periódica de claves.
+* **🔐 Control de Acceso y Sincronización DMS:** Gestión de roles granulares (8 perfiles operativos y gerenciales) sincronizados con el directorio de empleados de un DMS simulado, incluyendo bloqueo automático ante bajas laborales.
+* **🔄 Motor de Estados y Usos:** Trazabilidad completa para pruebas de manejo comerciales, préstamos por garantía de posventa y movimientos internos entre sucursales.
+* **🤖 Circuito Automatizado de Infracciones (n8n):** Recepción de correos con actas adjuntas, procesamiento y extracción de datos mediante flujos en **n8n**, y asignación directa en bandeja de gestión.
+* **📍 Telemetría GPS y Alertas:** Monitoreo en tiempo real sobre posiciones simuladas con **Traccar**, tableros operativos y alertas preventivas por desvíos o vencimientos.
+* **🛡️ Auditoría Inmutable y Respaldos:** Registro histórico protegido contra alteraciones y copias de seguridad diarias automatizadas con rotación de 7 días.
 
-## Arquitectura
+---
 
-Monolito modular (FastAPI + PostgreSQL 16 + Streamlit) detrás de Nginx con HTTPS, con servicios de apoyo:
-DMS simulado, n8n, GreenMail (correo de prueba), Traccar (GPS) y un contenedor de respaldo.
-Detalle en [`docs/especificacion.md`](docs/especificacion.md).
+## 🏗️ Arquitectura del Sistema
 
-**Historial inmutable de doble capa:** un trigger `BEFORE UPDATE OR DELETE` rechaza toda modificación de
-`evento_unidad`, y la API se conecta con un rol de base (`demo_app`) que solo tiene `SELECT, INSERT` sobre
-esa tabla. Las migraciones las ejecuta el rol dueño (`demo_migraciones`).
+El ecosistema se despliega como un **monolito modular contenerizado** detrás de un proxy inverso **Nginx** con terminación TLS/HTTPS, orquestando 7 servicios independientes:
 
-**Respaldo:** todos los días a las 23:30 se copian la base (`pg_dump`) y los PDF nuevos de las actas en un
-`.tar.gz`. Se conservan siete copias y el resultado se avisa por correo a `sistemas@demo.local`. El
-administrador las consulta en **Administración → Respaldos**. Para una copia inmediata: `make respaldo` o
-`docker compose exec -T respaldo python3 /srv/respaldo.py --ahora`.
-
-## Puesta en marcha
-
-Para descargar el proyecto: **Code → Download ZIP** y descomprimirlo. El instructivo en PDF menciona
-`demotrack.zip`; desde GitHub el archivo se llama `demotrak-demo-main.zip` y los pasos son los mismos.
-
-### Linux
-
-Requisitos: Docker Engine 24+, Docker Compose v2, `make` y `bash`.
-
-```bash
-cp .env.example .env   # opcional: make demo lo crea si no existe; editá las contraseñas
-make demo              # levanta todo, migra, siembra y genera actas de prueba
+```text
+                    ┌──────────────────────────────┐
+                    │      Nginx (HTTPS / TLS)     │
+                    └──────────────┬───────────────┘
+                   ┌───────────────┴───────────────┐
+                   ▼                               ▼
+     ┌───────────────────────────┐   ┌───────────────────────────┐
+     │   Frontend (Streamlit)    │   │    Backend API (FastAPI)  │
+     │   UI Multi-rol / DarkMode │   │  Lógica de Negocio & Auth │
+     └───────────────────────────┘   └─────────────┬─────────────┘
+                                                   │
+       ┌───────────────────┬───────────────────────┼───────────────────┐
+       ▼                   ▼                       ▼                   ▼
+┌─────────────┐     ┌─────────────┐         ┌─────────────┐     ┌─────────────┐
+│ PostgreSQL  │     │     n8n     │         │   Traccar   │     │ DMS & Mail  │
+│ 16 (Audit)  │     │ (Workflows) │         │ (GPS Mock)  │     │ (GreenMail) │
+└─────────────┘     └─────────────┘         └─────────────┘     └─────────────┘
 ```
 
-### Windows
+### Decisiones de Seguridad e Ingeniería
+* **Inmutabilidad de doble capa en PostgreSQL:** La tabla de eventos históricos (`evento_unidad`) está blindada mediante un trigger `BEFORE UPDATE OR DELETE` que bloquea cualquier intento de alteración. Además, la API opera con un usuario restringido (`demo_app`) que solo posee permisos `SELECT` e `INSERT`, aislando el rol propietario (`demo_migraciones`) exclusivamente para migraciones.
+* **Backups automatizados con verificación:** Un contenedor dedicado ejecuta diariamente (23:30 hs) un volcado de base de datos (`pg_dump`) empaquetado junto a los PDFs de infracciones en formato `.tar.gz`, reteniendo las últimas 7 versiones y notificando el estado por correo interno.
 
-Requisito: Docker Desktop en ejecución. En PowerShell, desde la carpeta del proyecto:
+---
+
+## 🚀 Despliegue Rápido
+
+Cloná el repositorio (o descargalo desde **Code → Download ZIP**):
+
+```bash
+git clone https://github.com
+cd DemoTrak-demo
+```
+
+### Entorno Linux / macOS
+*Requisitos: Docker Engine 24+, Docker Compose v2, `make` y `bash`.*
+
+```bash
+cp .env.example .env   # Opcional: 'make demo' lo genera automáticamente
+make demo              # Construye contenedores, aplica migraciones, siembra datos y genera actas
+```
+
+### Entorno Windows (PowerShell)
+*Requisito: Docker Desktop activo.*
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
 ```
 
-> La primera ejecución tarda varios minutos. Se usan los puertos 80 y 443, así que hay que detener cualquier
-> otra copia de la demo. Las copias comparten `COMPOSE_PROJECT_NAME` (en `.env`) y, con él, la base de datos:
-> para probar una copia aparte, cambiá ese valor.
+> ⏱️ **Nota:** El primer arranque compila las imágenes y siembra los datos iniciales, por lo que demora algunos minutos. Asegurate de tener libres los puertos `80` y `443`. Para levantar instancias paralelas sin colisionar volúmenes, modificá `COMPOSE_PROJECT_NAME` en el archivo `.env`.
 
-### Servicios disponibles
+---
 
-| URL | Descripción |
-| --- | --- |
-| `https://localhost` | Aplicación web (certificado autofirmado: aceptar la advertencia una vez) |
-| `https://localhost/api/v1/docs` | Documentación interactiva de la API |
-| `https://localhost/api/v1/salud` | Healthcheck público |
-| `http://localhost:5678` | n8n (flujo de lectura de actas) |
-| `http://localhost:8082` | Traccar (posiciones GPS simuladas) |
+## 🌐 Accesos y Servicios Desplegados
 
-Otros objetivos del Makefile: `up`, `down`, `reset` (borra volúmenes), `seed`, `actas`, `gps`, `correo`,
-`test`, `capturas`, `instructivo`, `paquete`, `respaldo`, `logs`.
+* **Aplicación Principal (Web):** `https://localhost` *(aceptar certificado autofirmado en el primer acceso)*
+* **Documentación API (Swagger):** `https://localhost/api/v1/docs`
+* **Estado del Servicio (Healthcheck):** `https://localhost/api/v1/salud`
+* **Orquestador de Flujos (n8n):** `http://localhost:5678`
+* **Servidor GPS (Traccar):** `http://localhost:8082`
 
-## Usuarios de prueba
+### Comandos útiles del `Makefile`
+* `make up` / `make down`: Inicia o detiene los servicios.
+* `make reset`: Elimina volúmenes y reinicia el entorno desde cero.
+* `make test`: Ejecuta la suite de pruebas automatizadas (`pytest`).
+* `make respaldo`: Fuerza una copia de seguridad inmediata.
+* `make capturas`: Genera capturas automáticas de las pantallas en modo claro u oscuro (`CAPTURAS_TEMA=oscuro make capturas`).
 
-> **Solo para la demo.** Existen únicamente con `ENTORNO=demo`; con `ENTORNO=produccion` la semilla no corre y
-> estas cuentas no pueden ingresar. Las claves se configuran con `DEMO_CLAVE_*`. Ninguna exige cambio de
-> contraseña al primer ingreso (ver [`docs/decisiones.md`](docs/decisiones.md)).
+---
+
+## 🔑 Credenciales de Prueba (`ENTORNO=demo`)
+
+Estas cuentas se crean únicamente cuando `ENTORNO=demo` está activo; en producción la carga semilla queda deshabilitada.
 
 <details>
-<summary>Ver credenciales de prueba</summary>
+<summary><b>👉 Hacer clic para desplegar usuarios y contraseñas de prueba</b></summary>
+<br>
 
-| Rol | Correo | Contraseña |
-| --- | --- | --- |
-| Administrador del sistema | admin@demo.local | `DemoAdmin2026!` |
-| Responsable de Marketing y Ventas | mkt@demo.local | `DemoMkt2026!` |
-| Asesor comercial (Formosa) | asesor@demo.local | `DemoAsesor2026!` |
-| Asesor comercial (Casa Central) | asesor.central@demo.local | `DemoCentral2026!` |
-| Asesor comercial (Sáenz Peña) | asesor.saenz@demo.local | `DemoSaenz2026!` |
-| Responsable de Posventa | posventa@demo.local | `DemoPosventa2026!` |
-| Administración | administracion.usuario@demo.local | `DemoAdministracion2026!` |
-| Gerencia | gerencia@demo.local | `DemoGerencia2026!` |
-| Usuario técnico n8n | tecnico-n8n@demo.local | API key por cabecera (no ingresa por pantalla) |
-
-El DMS simulado incluye además un empleado dado de baja (`baja@demo.local`) para probar HU-15.2 y HU-01.4.
+* **Administrador:** `admin@demo.local` · `DemoAdmin2026!`
+* **Gerencia:** `gerencia@demo.local` · `DemoGerencia2026!`
+* **Marketing y Ventas:** `mkt@demo.local` · `DemoMkt2026!`
+* **Asesor (Formosa):** `asesor@demo.local` · `DemoAsesor2026!`
+* **Asesor (Casa Central):** `asesor.central@demo.local` · `DemoCentral2026!`
+* **Asesor (Sáenz Peña):** `asesor.saenz@demo.local` · `DemoSaenz2026!`
+* **Posventa:** `posventa@demo.local` · `DemoPosventa2026!`
+* **Administración:** `administracion.usuario@demo.local` · `DemoAdministracion2026!`
+* **Integración n8n:** `tecnico-n8n@demo.local` *(Autenticación por API Key en cabecera)*
+* **Usuario dado de baja (DMS):** `baja@demo.local` *(Para validar bloqueo de acceso)*
 
 </details>
 
-## Interfaz y capturas
+---
 
-Cada usuario puede activar el **Modo oscuro** desde el ingreso o el menú lateral; el navegador recuerda la elección.
+## 📚 Documentación Técnica Adicional
 
-`make capturas` guarda las pantallas P1 a P10 y P12 en `docs/capturas/claro/`. Con
-`CAPTURAS_TEMA=oscuro make capturas` se guardan en `docs/capturas/oscuro/`. Sin `make`:
+El repositorio incluye documentación detallada sobre arquitectura y operación en la carpeta [`docs/`](docs/):
 
-```bash
-docker compose --profile capturas run --rm capturas
-```
+* [`INSTRUCTIVO_DemoTrak.pdf`](INSTRUCTIVO_DemoTrak.pdf): Manual completo de instalación y guía paso a paso por pantalla.
+* [`docs/especificacion.md`](docs/especificacion.md): Especificación funcional y arquitectura detallada.
+* [`docs/decisiones.md`](docs/decisiones.md): Registro de decisiones técnicas (ADR).
+* [`docs/guion_demo.md`](docs/guion_demo.md) y [`docs/navegacion.md`](docs/navegacion.md): Recorrido guiado para demostraciones.
 
-## Documentación
+---
 
-- `INSTRUCTIVO_DemoTrak.pdf`: descarga, puesta en marcha y prueba de cada pantalla, con guion y navegación como anexo.
-- [`docs/especificacion.md`](docs/especificacion.md): especificación y arquitectura.
-- [`docs/decisiones.md`](docs/decisiones.md): decisiones de diseño.
-- [`docs/guion_demo.md`](docs/guion_demo.md): guion de la demo.
-- [`docs/navegacion.md`](docs/navegacion.md): navegación por pantallas.
+## 👩‍💻 Autoría
+
+Desarrollado por **Verónica Luciana Franceschini** ([@VFranceschini-Dev](https://github.com)) · **Aditron Tech**.
+
+
